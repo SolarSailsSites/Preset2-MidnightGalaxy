@@ -1,3 +1,30 @@
+// --- 1. TAB SWITCHING & COPYRIGHT FOOTER MANAGEMENT ---
+const tabBtns = document.querySelectorAll('.tab-btn');
+const tabPanes = document.querySelectorAll('.tab-pane');
+const cardFooter = document.getElementById('cardFooter');
+
+tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        tabPanes.forEach(pane => pane.classList.remove('active'));
+
+        btn.classList.add('active');
+        const targetId = btn.getAttribute('data-target');
+        document.getElementById(targetId).classList.add('active');
+
+        // Hide footer on gallery tab so it doesn't look tacky over user art
+        if (targetId === 'gallery') {
+            cardFooter.style.display = 'none';
+        } else {
+            cardFooter.style.display = 'block';
+        }
+    });
+});
+
+// Automatically update copyright year
+document.getElementById('current-year').innerText = new Date().getFullYear();
+
+// --- 2. 60 FPS OPTIMIZED PROCEDURAL WET SALT FLAT & GALAXY ENGINE ---
 const canvas = document.getElementById('galaxyCanvas');
 const ctx = canvas.getContext('2d');
 
@@ -9,13 +36,8 @@ canvas.height = V_HEIGHT;
 const imgData = ctx.createImageData(V_WIDTH, V_HEIGHT);
 const data = imgData.data;
 
-// Horizon level separating sky/mountains and ocean
-const HORIZON_Y = Math.floor(V_HEIGHT * 0.72); // Row y=103
+const HORIZON_Y = Math.floor(V_HEIGHT * 0.72);
 
-// -------------------------------------------------------------
-// STARFIELD INITIALIZATION (GRID-SPACED DISTRIBUTION)
-// -------------------------------------------------------------
-// 1. Hero 4-Point Cross Stars (✦)
 const crossStars = [];
 const crossCols = 5;
 const crossRows = 3;
@@ -35,7 +57,6 @@ for (let r = 0; r < crossRows; r++) {
     }
 }
 
-// 2. Background 1-pixel Tiny Stars
 const tinyStars = [];
 const tinyCols = 8;
 const tinyRows = 4;
@@ -55,9 +76,6 @@ for (let r = 0; r < tinyRows; r++) {
     }
 }
 
-// -------------------------------------------------------------
-// FLAT MOUNTAINS / DISTANT RIDGE HEIGHTMAP GENERATION
-// -------------------------------------------------------------
 const mountainMap = new Float32Array(V_WIDTH);
 for (let x = 0; x < V_WIDTH; x++) {
     const m1 = Math.sin(x * 0.035) * 7.0;
@@ -66,11 +84,8 @@ for (let x = 0; x < V_WIDTH; x++) {
     mountainMap[x] = HORIZON_Y - 14 + (m1 + m2 + m3);
 }
 
-// -------------------------------------------------------------
-// FREQUENT COMET SYSTEM (SHINE IN PLACE -> SHOOT DOWN-LEFT)
-// -------------------------------------------------------------
 const comet = {
-    state: 'waiting', // 'waiting' -> 'shining' -> 'shooting'
+    state: 'waiting',
     x: 0,
     y: 0,
     vx: 0,
@@ -88,25 +103,19 @@ function resetComet() {
     comet.timer = 0;
 }
 
-// -------------------------------------------------------------
-// SPIRAL GALAXY VORTEX PARAMETERS
-// -------------------------------------------------------------
-const GALAXY_CX = V_WIDTH * 0.5; // Center X
-const GALAXY_CY = V_HEIGHT * 0.36; // Center Y
-const GALAXY_RADIUS = 75; // Outer radius boundary
+const GALAXY_CX = V_WIDTH * 0.5;
+const GALAXY_CY = V_HEIGHT * 0.36;
+const GALAXY_RADIUS = 75;
 
 let time = 0;
-
-// --- 60 FPS FIXED TIMESTEP ACCUMULATOR LOGIC ---
 const TARGET_FPS = 60;
-const FRAME_TIME = 1000 / TARGET_FPS; // ~16.66ms
+const FRAME_TIME = 1000 / TARGET_FPS;
 let lastTime = performance.now();
 let accumulator = 0;
 
 function updateSimulation() {
     time += 0.012;
 
-    // Comet Sequence
     if (comet.state === 'waiting') {
         comet.timer--;
         if (comet.timer <= 0) {
@@ -134,11 +143,9 @@ function updateSimulation() {
     }
 }
 
-// Helper function to calculate full sky/galaxy color at any point (x, y)
 function getSkyColor(x, y, mainVortexAngle, starGlowMap) {
     const normY = y / V_HEIGHT;
 
-    // Atmosphere
     const wave1 = Math.sin(x * 0.025 + time * 1.2 + normY * 2.5);
     const wave2 = Math.cos(x * 0.015 - time * 0.8 + normY * 1.8);
     const combinedWave = (wave1 + wave2) * 0.5;
@@ -148,7 +155,6 @@ function getSkyColor(x, y, mainVortexAngle, starGlowMap) {
     let g = 5 + normY * 38 + waveGlow * 0.4;
     let b = 16 + normY * 120 + waveGlow * 1.2;
 
-    // Spiral Galaxy
     const dx = x - GALAXY_CX;
     const dy = (y - GALAXY_CY) * 2.3;
     const dist = Math.sqrt(dx * dx + dy * dy);
@@ -189,7 +195,6 @@ function getSkyColor(x, y, mainVortexAngle, starGlowMap) {
         b += totalCoreGlow * 220;
     }
 
-    // Starfield & Comet glow
     const pixelIndex = y * V_WIDTH + x;
     const starVal = starGlowMap[pixelIndex];
     if (starVal > 0) {
@@ -204,7 +209,6 @@ function getSkyColor(x, y, mainVortexAngle, starGlowMap) {
 function renderFrame() {
     const starGlowMap = new Float32Array(V_WIDTH * V_HEIGHT);
 
-    // 1. Calculate Tiny 1px Background Stars Twinkle
     for (let i = 0; i < tinyStars.length; i++) {
         const s = tinyStars[i];
         const twinkle = Math.sin(time * s.speed + s.phase) * 0.5 + 0.5;
@@ -213,7 +217,6 @@ function renderFrame() {
         if (idx >= 0 && idx < starGlowMap.length) starGlowMap[idx] += brightness;
     }
 
-    // 2. Calculate 4-Point Cross Stars (✦) Twinkle & Draw Cross Pattern
     for (let i = 0; i < crossStars.length; i++) {
         const s = crossStars[i];
         const twinkle = Math.sin(time * s.speed + s.phase) * 0.5 + 0.5;
@@ -233,7 +236,6 @@ function renderFrame() {
         if (cx + 1 < V_WIDTH) starGlowMap[cy * V_WIDTH + (cx + 1)] += armBrightness;
     }
 
-    // 3. Render Comet (Phase 1: Shining Star -> Phase 2: Falling Tail)
     if (comet.state === 'shining') {
         const progress = comet.timer / comet.shineDuration;
         const shineIntensity = Math.sin(progress * Math.PI) * 230;
@@ -265,10 +267,8 @@ function renderFrame() {
         }
     }
 
-    // Reversed Vortex Rotation Angle (-time)
     const mainVortexAngle = -time * 0.45;
 
-    // Render Sky + Flat Mountains + Wavy Ocean Mirror Reflections
     for (let y = 0; y < V_HEIGHT; y++) {
         for (let x = 0; x < V_WIDTH; x++) {
             const pixelIndex = y * V_WIDTH + x;
@@ -282,7 +282,6 @@ function renderFrame() {
                 const waveDistortion = Math.sin(x * 0.12 + time * 2.0 + (y - HORIZON_Y) * 0.25) * (1.2 + waterDepth * 2.5);
                 const sampleX = Math.min(V_WIDTH - 1, Math.max(0, Math.floor(x + waveDistortion)));
 
-                // Exact vertical mirror calculation seamlessly offset by -1 to eliminate horizon seam
                 const mirrorY = Math.max(0, Math.floor(HORIZON_Y - 1 - (y - HORIZON_Y)));
                 const sampleMountainTop = mountainMap[sampleX];
 
@@ -321,7 +320,6 @@ function renderFrame() {
                 g = Math.min(255, Math.max(0, g));
                 b = Math.min(255, Math.max(0, b));
 
-                // RETRO CHECKERBOARD DITHER ENGINE
                 const isDitherTile = (x + y) % 2 === 0;
                 const ditherOffset = isDitherTile ? 4 : -4;
 
@@ -374,8 +372,7 @@ function gameLoop(now) {
     let delta = now - lastTime;
     lastTime = now;
 
-    if (delta > 250) delta = 250; // Tab-switch lag protection
-
+    if (delta > 250) delta = 250;
     accumulator += delta;
 
     let updated = false;
@@ -397,31 +394,44 @@ requestAnimationFrame((now) => {
     requestAnimationFrame(gameLoop);
 });
 
-// --- INTERACTIVE CLICK TO TOGGLE FULL BACKGROUND ---
+// --- 3. INTERACTIVE CLICK-TO-HIDE FOCUS CONTROLS ---
+const canvasElement = document.getElementById('galaxyCanvas');
 const overlay = document.getElementById('overlay');
-const hint = document.getElementById('hint');
 
 function toggleFocus() {
     overlay.classList.toggle('hidden');
-    hint.classList.toggle('hidden');
 }
 
-// Click canvas to hide/show
-canvas.addEventListener('click', toggleFocus);
+canvasElement.addEventListener('click', toggleFocus);
 
-// Click overlay background (outside card) to toggle
 overlay.addEventListener('click', (e) => {
     if (e.target === overlay) {
         toggleFocus();
     }
 });
 
-// Keyboard shortcuts (Space, Esc)
 window.addEventListener('keydown', (e) => {
-    if (e.code === 'Space' || e.code === 'Escape') {
+    if (e.code === 'Space' || e.code === 'Escape' || e.code === 'KeyH') {
         toggleFocus();
     }
 });
 
-// Automatically update copyright year
-document.getElementById('current-year').innerText = new Date().getFullYear();
+// --- 4. IN-CARD GALLERY LIGHTBOX VIEWER ---
+const imageModal = document.getElementById('imageModal');
+const expandedModalImg = document.getElementById('expandedModalImg');
+
+function openImageModal(imgSrc) {
+    if (!imageModal || !expandedModalImg) return;
+    expandedModalImg.src = imgSrc;
+    imageModal.classList.add('active');
+}
+
+function closeImageModal() {
+    if (!imageModal) return;
+    imageModal.classList.remove('active');
+    setTimeout(() => {
+        if (!imageModal.classList.contains('active') && expandedModalImg) {
+            expandedModalImg.src = '';
+        }
+    }, 300);
+}
