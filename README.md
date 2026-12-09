@@ -2,7 +2,7 @@
 
 A lightweight bio and gallery website template built with vanilla HTML, CSS, and JavaScript. Designed to run smoothly on both older phones and desktop browsers without heavy libraries or platform watermarks.
 
-**Live Demo:** [Live Demo URL](https://solarsailssites.github.io/Preset2-MidnightGalaxy/)] 
+**Live Demo:** [[Live Demo URL](https://solarsailssites.github.io/Preset2-MidnightGalaxy/)] 
 
 ## How It Works
 
